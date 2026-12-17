@@ -1233,9 +1233,21 @@
     };
 
     async function initCloudDatabase() {
-      if (typeof __firebase_config === 'undefined' || !__firebase_config) return;
+      // إعدادات Firebase الخاصة بمشروع النادي للعمل على الدومين المباشر
+      const defaultFirebaseConfig = {
+        apiKey: "AIzaSyAp2_SQc8FgL8YiMcXpKmya1iKHVgU8ulE",
+        authDomain: "azooz-4a055.firebaseapp.com",
+        projectId: "azooz-4a055",
+        storageBucket: "azooz-4a055.firebasestorage.app",
+        messagingSenderId: "501505981416",
+        appId: "1:501505981416:web:90866c2b9e8661aea9425d",
+        measurementId: "G-WKX33J7Z3E"
+      };
+
       try {
-        const firebaseConfig = JSON.parse(__firebase_config);
+        const firebaseConfig = (typeof __firebase_config !== 'undefined' && __firebase_config)
+          ? JSON.parse(__firebase_config)
+          : defaultFirebaseConfig;
         const app = initializeApp(firebaseConfig);
         const auth = getAuth(app);
         const db = getFirestore(app);

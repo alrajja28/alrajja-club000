@@ -1342,6 +1342,43 @@
             }
           }
         };
+        // Submit new player registration to Firestore
+        window.cloudSync.submitApplication = async function(appData) {
+          if (!window.cloudSync.user) return false;
+          try {
+            await addDoc(appsColRef, appData);
+            console.log('✅ Player registration saved to Firebase');
+            return true;
+          } catch (e) {
+            console.error('Failed to submit registration:', e);
+            return false;
+          }
+        };
+
+        // Delete a single registration from Firestore
+        window.cloudSync.deleteApplication = async function(docId) {
+          if (!window.cloudSync.user || !docId) return;
+          try {
+            await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'registrations', docId));
+          } catch (e) {
+            console.error('Failed to delete registration:', e);
+          }
+        };
+
+        // Clear all registrations from Firestore
+        window.cloudSync.clearApplications = async function() {
+          if (!window.cloudSync.user) return;
+          const apps = [...(window.cloudSync.remoteApps || [])];
+          for (const item of apps) {
+            if (item.docId) {
+              try {
+                await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'registrations', item.docId));
+              } catch (e) {
+                console.error('Failed to clear registration:', e);
+              }
+            }
+          }
+        };
       } catch (err) {
         console.error('Cloud init error:', err);
       }

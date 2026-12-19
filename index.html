@@ -1312,49 +1312,33 @@
         window.cloudSync.saveClubState = async function() {
           if (!window.cloudSync.user) return;
           try {
+            // تجنب إرسال صور Base64 الضخمة التي تتجاوز حد 1MB في Firestore
+            const safeNews = (window.newsData || []).map(n => ({
+              ...n,
+              image: (n.image && n.image.length > 200000) ? '' : (n.image || '')
+            }));
+            const safePlayers = (window.playersData || []).map(p => ({
+              ...p,
+              photo: (p.photo && p.photo.length > 200000) ? '' : (p.photo || '')
+            }));
+            const safeLogo = (window.currentCustomLogoDataUrl && window.currentCustomLogoDataUrl.length > 200000)
+              ? ''
+              : (window.currentCustomLogoDataUrl || '');
+
             await setDoc(stateDocRef, {
-              newsJson: JSON.stringify(window.newsData || []),
+              newsJson: JSON.stringify(safeNews),
               matchesJson: JSON.stringify(window.matchesData || []),
-              playersJson: JSON.stringify(window.playersData || []),
+              playersJson: JSON.stringify(safePlayers),
               statsJson: JSON.stringify(window.clubStatsData || {}),
               contactJson: JSON.stringify(window.contactSocialData || {}),
-              customLogo: window.currentCustomLogoDataUrl || '',
+              customLogo: safeLogo,
               updatedAt: Date.now()
             });
+            console.log('✅ Cloud state saved successfully to Firebase');
           } catch (e) {
             console.error('Failed to save cloud state:', e);
-          }
-        };
-
-        // Submit visitor registration form to cloud
-        window.cloudSync.submitApplication = async function(appObj) {
-          if (!window.cloudSync.user) return false;
-          try {
-            await addDoc(appsColRef, appObj);
-            return true;
-          } catch (e) {
-            console.error('Failed to submit application:', e);
-            return false;
-          }
-        };
-
-        // Delete a registration entry from cloud
-        window.cloudSync.deleteApplication = async function(docId) {
-          if (!window.cloudSync.user || !docId) return;
-          try {
-            await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'registrations', docId));
-          } catch (e) {
-            console.error('Failed to delete application:', e);
-          }
-        };
-
-        // Clear all registration entries from cloud
-        window.cloudSync.clearApplications = async function() {
-          if (!window.cloudSync.user) return;
-          const items = [...window.cloudSync.remoteApps];
-          for (const item of items) {
-            if (item.docId) {
-              await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'registrations', item.docId));
+            if (typeof showToast === 'function') {
+              showToast('تنبيه: تعذر الحفظ في السحابة بسبب حجم الصور أو الاتصال. استخدم رابط صورة خفيف.');
             }
           }
         };

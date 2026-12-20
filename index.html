@@ -1321,7 +1321,7 @@
               ...p,
               photo: (p.photo && p.photo.length > 200000) ? '' : (p.photo || '')
             }));
-            const safeLogo = (window.currentCustomLogoDataUrl && window.currentCustomLogoDataUrl.length > 200000)
+            const safeLogo = (window.currentCustomLogoDataUrl && window.currentCustomLogoDataUrl.length > 750000)
               ? ''
               : (window.currentCustomLogoDataUrl || '');
 

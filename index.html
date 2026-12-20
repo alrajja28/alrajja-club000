@@ -1319,7 +1319,7 @@
             }));
             const safePlayers = (window.playersData || []).map(p => ({
               ...p,
-              photo: (p.photo && p.photo.length > 200000) ? '' : (p.photo || '')
+              photo: (p.photo && p.photo.length >750000) ? '' : (p.photo || '')
             }));
             const safeLogo = (window.currentCustomLogoDataUrl && window.currentCustomLogoDataUrl.length > 750000)
               ? ''

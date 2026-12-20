@@ -1309,9 +1309,102 @@
         }, (err) => console.error('Registrations sync error:', err));
 
         // Save full club state to cloud
+       // Save full club state to cloud
         window.cloudSync.saveClubState = async function() {
           if (!window.cloudSync.user) return;
           try {
+            // دالة مساعدة لضغط أي صورة Base64 تلقائياً قبل إرسالها إلى Firebase
+            const compressDataUrl = (dataUrl, maxWidth = 600, quality = 0.72) => {
+              return new Promise((resolve) => {
+                if (!dataUrl || !dataUrl.startsWith('data:image')) return resolve(dataUrl || '');
+                const img = new Image();
+                img.onload = () => {
+                  const canvas = document.createElement('canvas');
+                  let w = img.width;
+                  let h = img.height;
+                  if (w > maxWidth) {
+                    h = Math.round((h * maxWidth) / w);
+                    w = maxWidth;
+                  }
+                  canvas.width = w;
+                  canvas.height = h;
+                  const ctx = canvas.getContext('2d');
+                  ctx.drawImage(img, 0, 0, w, h);
+                  resolve(canvas.toDataURL('image/jpeg', quality));
+                };
+                img.onerror = () => resolve(dataUrl);
+                img.src = dataUrl;
+              });
+            };
+
+            // ضغط صور الأخبار واللاعبين والشعار تلقائياً لضمان حفظها وظهورها دائماً
+            const safeNews = await Promise.all((window.newsData || []).map(async (n) => ({
+              ...n,
+              image: n.image ? await compressDataUrl(n.image, 800, 0.75) : ''
+            })));
+            const safePlayers = await Promise.all((window.playersData || []).map(async (p) => ({
+              ...p,
+              photo: p.photo ? await compressDataUrl(p.photo, 450, 0.75) : ''
+            })));
+            const safeLogo = window.currentCustomLogoDataUrl
+              ? await compressDataUrl(window.currentCustomLogoDataUrl, 400, 0.8)
+              : '';
+
+            await setDoc(stateDocRef, {
+              newsJson: JSON.stringify(safeNews),
+              matchesJson: JSON.stringify(window.matchesData || []),
+              playersJson: JSON.stringify(safePlayers),
+              statsJson: JSON.stringify(window.clubStatsData || {}),
+              contactJson: JSON.stringify(window.contactSocialData || {}),
+              customLogo: safeLogo,
+              updatedAt: Date.now()
+            });
+            console.log('✅ Cloud state saved successfully to Firebase');
+          } catch (e) {
+            console.error('Failed to save cloud state:', e);
+            if (typeof showToast === 'function') {
+              showToast('تنبيه: تعذر الحفظ في السحابة بسبب حجم الصور أو الاتصال. استخدم رابط صورة خفيف.');
+            }
+          }
+        };
+
+        // Submit new player registration to Firestore
+        window.cloudSync.submitApplication = async function(appData) {
+          if (!window.cloudSync.user) return false;
+          try {
+            await addDoc(appsColRef, appData);
+            console.log('✅ Player registration saved to Firebase');
+            return true;
+          } catch (e) {
+            console.error('Failed to submit registration:', e);
+            return false;
+          }
+        };
+
+        // Delete a single registration from Firestore
+        window.cloudSync.deleteApplication = async function(docId) {
+          if (!window.cloudSync.user || !docId) return;
+          try {
+            await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'registrations', docId));
+          } catch (e) {
+            console.error('Failed to delete registration:', e);
+          }
+        };
+
+        // Clear all registrations from Firestore
+        window.cloudSync.clearApplications = async function() {
+          if (!window.cloudSync.user) return;
+          const apps = [...(window.cloudSync.remoteApps || [])];
+          for (const item of apps) {
+            if (item.docId) {
+              try {
+                await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'registrations', item.docId));
+              } catch (e) {
+                console.error('Failed to clear registration:', e);
+              }
+            }
+          }
+        };
             // تجنب إرسال صور Base64 الضخمة التي تتجاوز حد 1MB في Firestore
             const safeNews = (window.newsData || []).map(n => ({
               ...n,

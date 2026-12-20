@@ -1347,6 +1347,7 @@
               statsJson: JSON.stringify(window.clubStatsData || {}),
               contactJson: JSON.stringify(window.contactSocialData || {}),
               customLogo: safeLogo,
+              adminPassword: window.adminPassword || localStorage.getItem('alrajaa_admin_pass') || '',
               updatedAt: Date.now()
             });
             console.log('✅ Cloud state saved successfully to Firebase');

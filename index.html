@@ -1315,7 +1315,7 @@
             // تجنب إرسال صور Base64 الضخمة التي تتجاوز حد 1MB في Firestore
             const safeNews = (window.newsData || []).map(n => ({
               ...n,
-              image: (n.image && n.image.length > 200000) ? '' : (n.image || '')
+              image: (n.image && n.image.length > 750000) ? '' : (n.image || '')
             }));
             const safePlayers = (window.playersData || []).map(p => ({
               ...p,

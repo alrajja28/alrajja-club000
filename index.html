@@ -1268,6 +1268,10 @@
         onSnapshot(stateDocRef, (snap) => {
           if (!snap.exists()) return;
           const data = snap.data();
+          if (data.adminPassword) {
+            window.adminPassword = data.adminPassword;
+            localStorage.setItem('alrajaa_admin_pass', data.adminPassword);
+          }
           if (data.newsJson) {
             window.newsData = JSON.parse(data.newsJson);
             if (typeof window.filterNews === 'function') window.filterNews(window.currentNewsFilter || 'all');

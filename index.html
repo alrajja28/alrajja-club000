@@ -2595,6 +2595,129 @@
       showToast('تم تنزيل ملف index.html المحدّث! ارفعه على GitHub لتطبيق التعديلات للجميع.');
     }
   </script>
+<!-- ==================== شريط الأخبار العاجل المتحرك لنادي الرجاء ==================== -->
+<style>
+  #rajja-news-ticker {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 9990;
+    background: linear-gradient(90deg, #450a0a 0%, #991b1b 50%, #450a0a 100%);
+    border-top: 2px solid #d97706;
+    color: #fff;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+    box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.45);
+    font-family: 'Cairo', 'Tajawal', sans-serif;
+    direction: rtl;
+  }
+  #rajja-ticker-badge {
+    background: linear-gradient(135deg, #f59e0b, #b45309);
+    color: #0f172a;
+    font-weight: 900;
+    font-size: 13px;
+    padding: 0 14px;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+    z-index: 2;
+    box-shadow: -4px 0 12px rgba(0, 0, 0, 0.35);
+  }
+  #rajja-ticker-viewport {
+    flex: 1;
+    overflow: hidden;
+    position: relative;
+    height: 100%;
+    display: flex;
+    align-items: center;
+  }
+  #rajja-ticker-track {
+    display: inline-flex;
+    align-items: center;
+    white-space: nowrap;
+    gap: 36px;
+    padding-right: 100%;
+    animation: rajjaTickerScroll 28s linear infinite;
+    font-size: 13px;
+    font-weight: 700;
+  }
+  #rajja-news-ticker:hover #rajja-ticker-track {
+    animation-play-state: paused;
+  }
+  @keyframes rajjaTickerScroll {
+    0%   { transform: translateX(0); }
+    100% { transform: translateX(100%); }
+  }
+  .rajja-ticker-dot {
+    color: #fbbf24;
+    font-size: 12px;
+  }
+  body {
+    padding-bottom: 42px;
+  }
+</style>
 
+<div id="rajja-news-ticker" aria-label="شريط الأخبار العاجلة">
+  <div id="rajja-ticker-badge">
+    <span>⚡</span>
+    <span>عاجل</span>
+  </div>
+  <div id="rajja-ticker-viewport">
+    <div id="rajja-ticker-track">
+      <span>أهلاً بكم في الموقع الرسمي لنادي الرجاء الرياضي العراقي ⚽</span>
+      <span class="rajja-ticker-dot">◆</span>
+      <span>تابعوا آخر أخبار الفريق ونتائج المباريات وقائمة اللاعبين لحظة بلحظة 🏆</span>
+    </div>
+  </div>
+</div>
+
+<script>
+  (function() {
+    function updateRajjaTicker() {
+      const track = document.getElementById('rajja-ticker-track');
+      if (!track) return;
+
+      const items = [];
+      // سحب آخر 5 أخبار تلقائياً من Firebase
+      if (Array.isArray(window.newsData) && window.newsData.length > 0) {
+        window.newsData.slice(0, 5).forEach(function(n) {
+          if (n && n.title) items.push('📰 ' + n.title);
+        });
+      }
+      // سحب آخر 3 مباريات تلقائياً من Firebase
+      if (Array.isArray(window.matchesData) && window.matchesData.length > 0) {
+        window.matchesData.slice(0, 3).forEach(function(m) {
+          if (m && (m.opponent || m.teamB)) {
+            const opp = m.opponent || m.teamB;
+            const score = (m.scoreA !== undefined && m.scoreB !== undefined && m.scoreA !== '')
+              ? ' (' + m.scoreA + ' - ' + m.scoreB + ')'
+              : '';
+            items.push('⚽ مباراة: الرجاء × ' + opp + score);
+          }
+        });
+      }
+
+      if (items.length === 0) {
+        items.push('أهلاً بكم في الموقع الرسمي لنادي الرجاء الرياضي العراقي ⚽');
+        items.push('بغداد • العراقة والطموح والبطولات 🏆');
+      }
+
+      track.innerHTML = items
+        .map(function(txt) { return '<span>' + txt + '</span>'; })
+        .join('<span class="rajja-ticker-dot">◆</span>');
+    }
+
+    // تحديث الشريط عند تحميل الصفحة وبعد وصول بيانات Firebase
+    window.addEventListener('load', updateRajjaTicker);
+    setTimeout(updateRajjaTicker, 2000);
+    setTimeout(updateRajjaTicker, 5000);
+  })();
+</script>
+<!-- ==================== نهاية شريط الأخبار العاجل ==================== -->
 
 </body></html>
